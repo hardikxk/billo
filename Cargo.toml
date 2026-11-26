@@ -1,0 +1,14 @@
+[package]
+name = "billo"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "billo"
+identifier = "com.hardik.billo"
+icon = ["assets/click.png"]
+path = "src/main.rs"
+
+[dependencies]
+gpui = { git = "https://github.com/zed-industries/zed" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", features = ["font-kit", "wayland", "x11"] }
