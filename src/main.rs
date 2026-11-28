@@ -1,13 +1,22 @@
 use gpui::*;
 use gpui_platform::application;
-use std::sync::Arc;
+use std::path::Path;
 
 struct Hello {
-    img: Arc<Image>
+    index: usize
+}
+
+impl Hello {
+    fn update(&mut self, cx: &mut Context<Self>) {
+        self.index = self.index % 5 + 1;
+        cx.notify();
+    }
 }
 
 impl Render for Hello {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("assets/c{}.png", self.index));
+
         div()
             .flex()
             .window_control_area(WindowControlArea::Drag)
@@ -16,11 +25,18 @@ impl Render for Hello {
             .bg(rgb(0x0))
             .text_color(rgb(0xafffff))
             .text_xl()
+            .size_full()
             .child(
-                img(self.img.clone())
-                .id("cat")
+                div()
                 .size_full()
-                .object_fit(ObjectFit::Cover)
+                .id("cat")
+                .on_any_mouse_down(cx.listener(|this, _, _, cx| this.update(cx)))
+                .child(
+                    img(path)
+                    .size_full()
+                    .object_fit(ObjectFit::Cover)
+                )
+                .cursor_pointer()
             )
     }
 }
@@ -28,19 +44,18 @@ impl Render for Hello {
 fn main() {
     application().run(|cx: &mut App|{
         let bounds = Bounds::centered(None, size(px(199.), px(240.)), cx);
-        let temp = {Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../assets/c1.png").to_vec()))};
         cx.open_window(
             WindowOptions {
                 app_id: Some("Billo".into()),
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: None,
-                kind: WindowKind::Floating,
+                kind: WindowKind::PopUp,
                 window_background: WindowBackgroundAppearance::MicaBackdrop,
                 is_resizable: false,
                 is_movable: true,
                 ..Default::default()
             },
-            |_, cx| cx.new(|_cx| Hello {img: temp }),
+            |_, cx| cx.new(|_cx| Hello {index: 1}),
         )
             .unwrap();
     });
