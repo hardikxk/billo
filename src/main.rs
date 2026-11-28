@@ -3,7 +3,6 @@ use gpui_platform::application;
 use std::sync::Arc;
 
 struct Hello {
-    s: String,
     img: Arc<Image>
 }
 
@@ -17,19 +16,18 @@ impl Render for Hello {
             .bg(rgb(0x0))
             .text_color(rgb(0xafffff))
             .text_xl()
-        .child(format!("apppp {}", self.s))
             .child(
                 img(self.img.clone())
                 .id("cat")
-                .size(px(230.))
-                .object_fit(ObjectFit::Contain)
+                .size_full()
+                .object_fit(ObjectFit::Cover)
             )
     }
 }
 
 fn main() {
     application().run(|cx: &mut App|{
-        let bounds = Bounds::centered(None, size(px(400.), px(300.)), cx);
+        let bounds = Bounds::centered(None, size(px(199.), px(240.)), cx);
         let temp = {Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../assets/c1.png").to_vec()))};
         cx.open_window(
             WindowOptions {
@@ -42,7 +40,7 @@ fn main() {
                 is_movable: true,
                 ..Default::default()
             },
-            |_, cx| cx.new(|_cx| Hello {s: "catyyy".into(), img: temp }),
+            |_, cx| cx.new(|_cx| Hello {img: temp }),
         )
             .unwrap();
     });
